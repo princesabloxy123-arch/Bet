@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { CreditCard, CheckCircle2, Clock, X, ShieldCheck, Copy } from 'lucide-react';
+import { CreditCard, CheckCircle2, Clock, X, ShieldCheck, Copy, MessageCircle } from 'lucide-react';
 import {
   ADMIN_EMAIL,
   ADMIN_PIX_CPF,
+  ADMIN_WHATSAPP,
+  ADMIN_WHATSAPP_DISPLAY,
   PAYMENT_PLANS,
   PaymentMethod,
   PaymentRequest,
@@ -39,6 +41,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [submittedOk, setSubmittedOk] = useState(false);
   const [copiedPix, setCopiedPix] = useState(false);
+  const [copiedZap, setCopiedZap] = useState(false);
 
   React.useEffect(() => {
     if (open) {
@@ -50,6 +53,10 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   if (!open) return null;
 
   const activePlan = PAYMENT_PLANS.find((p) => p.id === selectedPlan) || PAYMENT_PLANS[0];
+  const whatsappText = encodeURIComponent(
+    `Olá! Acabei de enviar o pagamento do plano "${activePlan.title}" (R$ ${activePlan.price.toFixed(2).replace('.', ',')}) na Vila dos Bichinhos da Eliza. Meu login é: ${user.email}`
+  );
+  const whatsappUrl = `https://wa.me/${ADMIN_WHATSAPP}?text=${whatsappText}`;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -221,12 +228,64 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             <p className="text-stone-600">
               Faça o Pix de <strong className="font-num">R$ {activePlan.price.toFixed(2).replace('.', ',')}</strong> para o CPF acima e confirme abaixo. Seu pedido aparece imediatamente no Painel Administrativo para liberação no login <strong>{user.email}</strong>.
             </p>
+
+            {/* WhatsApp Contact Block */}
+            <div className="pt-2 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-emerald-900">
+                <MessageCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>
+                  <strong>WhatsApp do Administrador:</strong>{' '}
+                  <span className="font-num font-bold">{ADMIN_WHATSAPP_DISPLAY}</span>
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText('96981153517');
+                      setCopiedZap(true);
+                      setTimeout(() => setCopiedZap(false), 2500);
+                    } catch {
+                      // Clipboard fallback ignored
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 rounded-md border border-stone-300 bg-stone-50 hover:bg-stone-100 px-2.5 py-1 text-[11px] font-semibold text-stone-800 cursor-pointer"
+                >
+                  <Copy className="w-3 h-3" />
+                  <span>{copiedZap ? 'WhatsApp Copiado!' : 'Copiar WhatsApp'}</span>
+                </button>
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-md bg-emerald-600 hover:bg-emerald-700 px-3 py-1 text-[11px] font-bold text-white"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>Enviar Comprovante no WhatsApp</span>
+                </a>
+              </div>
+            </div>
           </div>
 
           {submittedOk && (
-            <div className="flex items-center gap-2 rounded-lg bg-emerald-100 border border-emerald-300 p-3 text-xs font-semibold text-emerald-900">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>Solicitação enviada ao Administrador! Assim que ele aprovar, suas ferramentas/mapas serão liberados automaticamente.</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-emerald-100 border border-emerald-300 p-3 text-xs font-semibold text-emerald-900">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>
+                  Solicitação enviada! Se quiser agilizar, envie o comprovante no WhatsApp{' '}
+                  <strong className="font-num">{ADMIN_WHATSAPP_DISPLAY}</strong>.
+                </span>
+              </div>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-md bg-emerald-700 hover:bg-emerald-800 px-2.5 py-1 text-[11px] font-bold text-white"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>Chamar no WhatsApp</span>
+              </a>
             </div>
           )}
 

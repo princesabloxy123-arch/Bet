@@ -15,6 +15,8 @@ export type PaymentMethod = 'pix' | 'cartao' | 'comprovante';
 
 export const ADMIN_EMAIL = 'jesusraimundofilho@gmail.com';
 export const ADMIN_PIX_CPF = '330.048.558.44';
+export const ADMIN_WHATSAPP = '5596981153517';
+export const ADMIN_WHATSAPP_DISPLAY = '(96) 98115-3517';
 
 export const GAME_IMAGES = {
   backdrop: '/src/assets/images/village_farm_backdrop_1797021460203.jpg',
