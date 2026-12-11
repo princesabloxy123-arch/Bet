@@ -1,0 +1,216 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil privado do jogador (criança), progresso de nível e permissões liberadas pelo administrador.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "avatarModel": {
+          "type": "string",
+          "enum": ["fazendeiro", "jardineira", "veterinaria", "aventureiro", "chef", "artista"]
+        },
+        "level": { "type": "integer" },
+        "xp": { "type": "integer" },
+        "coins": { "type": "integer" },
+        "advancedToolsUnlocked": { "type": "boolean" },
+        "mapExpansionUnlocked": { "type": "boolean" },
+        "completedChallenges": { "type": "array" },
+        "careActionsCount": { "type": "integer" },
+        "chatMessagesCount": { "type": "integer" },
+        "farmVisitsCount": { "type": "integer" },
+        "houseTier": { "type": "integer" },
+        "builtStructures": { "type": "array" },
+        "ingredientsCount": { "type": "integer" },
+        "cookedFoodCount": { "type": "integer" },
+        "cropReadyAt": { "type": "integer" },
+        "arenaWins": { "type": "integer" },
+        "arenaScore": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "avatarModel",
+        "level",
+        "xp",
+        "coins",
+        "advancedToolsUnlocked",
+        "mapExpansionUnlocked",
+        "completedChallenges",
+        "careActionsCount",
+        "chatMessagesCount",
+        "farmVisitsCount",
+        "houseTier",
+        "builtStructures",
+        "ingredientsCount",
+        "cookedFoodCount",
+        "cropReadyAt",
+        "arenaWins",
+        "arenaScore",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PetCompanion": {
+      "title": "PetCompanion",
+      "description": "Bichinho de animação da criança com estado de saúde, ciclo de crescimento, roupas e alimentação.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "species": { "type": "string", "enum": ["puppy", "kitten", "bunny", "calf"] },
+        "stage": { "type": "string", "enum": ["bebe", "jovem", "adulto"] },
+        "outfit": {
+          "type": "string",
+          "enum": ["padrao", "chapeu_palha", "capa_super", "jaqueta_pop", "coroa_real"]
+        },
+        "lastFedFood": { "type": "string", "maxLength": 48 },
+        "hunger": { "type": "integer" },
+        "happiness": { "type": "integer" },
+        "hygiene": { "type": "integer" },
+        "energy": { "type": "integer" },
+        "growthProgress": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "species",
+        "stage",
+        "outfit",
+        "lastFedFood",
+        "hunger",
+        "happiness",
+        "hygiene",
+        "energy",
+        "growthProgress",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VillagePresence": {
+      "title": "VillagePresence",
+      "description": "Estado público sem PII do avatar caminhando na fazenda e cidade.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "avatarModel": {
+          "type": "string",
+          "enum": ["fazendeiro", "jardineira", "veterinaria", "aventureiro", "chef", "artista"]
+        },
+        "petSpecies": { "type": "string", "enum": ["puppy", "kitten", "bunny", "calf"] },
+        "petName": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "petStage": { "type": "string", "enum": ["bebe", "jovem", "adulto"] },
+        "petOutfit": {
+          "type": "string",
+          "enum": ["padrao", "chapeu_palha", "capa_super", "jaqueta_pop", "coroa_real"]
+        },
+        "zone": { "type": "string", "enum": ["fazenda", "cidade", "vale", "praia", "reserva"] },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "level": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "avatarModel",
+        "petSpecies",
+        "petName",
+        "petStage",
+        "petOutfit",
+        "zone",
+        "x",
+        "y",
+        "level",
+        "updatedAt"
+      ]
+    },
+    "CommunityMessage": {
+      "title": "CommunityMessage",
+      "description": "Mensagem em tempo real no chat da comunidade da vila.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "avatarModel": {
+          "type": "string",
+          "enum": ["fazendeiro", "jardineira", "veterinaria", "aventureiro", "chef", "artista"]
+        },
+        "zone": { "type": "string", "enum": ["fazenda", "cidade", "vale", "praia", "reserva"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "senderUid", "senderName", "avatarModel", "zone", "text", "createdAt"]
+    },
+    "PaymentRequest": {
+      "title": "PaymentRequest",
+      "description": "Solicitação de pagamento enviada para aprovação e liberação pelo administrador.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "userName": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "planType": { "type": "string", "enum": ["advanced_tools", "map_expansion", "full_bundle"] },
+        "planLabel": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "amountBrl": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["pix", "cartao", "comprovante"] },
+        "payerName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "receiptNote": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "userId",
+        "userEmail",
+        "userName",
+        "planType",
+        "planLabel",
+        "amountBrl",
+        "paymentMethod",
+        "payerName",
+        "receiptNote",
+        "status",
+        "adminNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Dados privados da criança, nível, moedas e permissões liberadas pelo administrador."
+    },
+    "/users/{userId}/pets/{petId}": {
+      "schema": { "$ref": "#/entities/PetCompanion" },
+      "description": "Bichinho de estimação e ciclo de crescimento da criança."
+    },
+    "/village_presence/{userId}": {
+      "schema": { "$ref": "#/entities/VillagePresence" },
+      "description": "Presença em tempo real (sem PII) dos jogadores andando na fazenda e cidade."
+    },
+    "/community_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/CommunityMessage" },
+      "description": "Mensagens de conversa em tempo real na comunidade."
+    },
+    "/payment_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/PaymentRequest" },
+      "description": "Solicitações de pagamento para liberação de ferramentas avançadas e mapa pós-nível 3."
+    }
+  }
+}

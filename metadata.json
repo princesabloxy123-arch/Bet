@@ -1,0 +1,6 @@
+{
+  "name": "Vila dos Bichinhos",
+  "description": "Jogo interativo de fazenda e cidade onde crianças cuidam de seus bichinhos de estimação, conversam na comunidade, completam desafios e evoluem de nível.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

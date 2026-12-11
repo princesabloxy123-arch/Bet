@@ -1,0 +1,346 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'jesusraimundofilho@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidAvatar(val) {
+      return val is string && val in ['fazendeiro', 'jardineira', 'veterinaria', 'aventureiro', 'chef', 'artista'];
+    }
+
+    function isValidSpecies(val) {
+      return val is string && val in ['puppy', 'kitten', 'bunny', 'calf'];
+    }
+
+    function isValidStage(val) {
+      return val is string && val in ['bebe', 'jovem', 'adulto'];
+    }
+
+    function isValidOutfit(val) {
+      return val is string && val in ['padrao', 'chapeu_palha', 'capa_super', 'jaqueta_pop', 'coroa_real'];
+    }
+
+    function isValidZone(val) {
+      return val is string && val in ['fazenda', 'cidade', 'vale', 'praia', 'reserva'];
+    }
+
+    function isValidUser(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'email', 'displayName', 'avatarModel', 'level', 'xp', 'coins',
+          'advancedToolsUnlocked', 'mapExpansionUnlocked', 'completedChallenges',
+          'careActionsCount', 'chatMessagesCount', 'farmVisitsCount',
+          'houseTier', 'builtStructures', 'ingredientsCount', 'cookedFoodCount',
+          'cropReadyAt', 'arenaWins', 'arenaScore', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'avatarModel', 'level', 'xp', 'coins',
+          'advancedToolsUnlocked', 'mapExpansionUnlocked', 'completedChallenges',
+          'careActionsCount', 'chatMessagesCount', 'farmVisitsCount',
+          'houseTier', 'builtStructures', 'ingredientsCount', 'cookedFoodCount',
+          'cropReadyAt', 'arenaWins', 'arenaScore', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid is string && data.uid == userId && isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 40 &&
+        isValidAvatar(data.avatarModel) &&
+        data.level is int && data.level >= 1 && data.level <= 50 &&
+        data.xp is int && data.xp >= 0 && data.xp <= 100000 &&
+        data.coins is int && data.coins >= 0 && data.coins <= 1000000 &&
+        data.advancedToolsUnlocked is bool &&
+        data.mapExpansionUnlocked is bool &&
+        data.completedChallenges is list && data.completedChallenges.size() <= 30 &&
+        (data.completedChallenges.size() == 0 || (data.completedChallenges[0] is string && data.completedChallenges[0].size() <= 40)) &&
+        data.careActionsCount is int && data.careActionsCount >= 0 && data.careActionsCount <= 100000 &&
+        data.chatMessagesCount is int && data.chatMessagesCount >= 0 && data.chatMessagesCount <= 100000 &&
+        data.farmVisitsCount is int && data.farmVisitsCount >= 0 && data.farmVisitsCount <= 100000 &&
+        data.houseTier is int && data.houseTier >= 0 && data.houseTier <= 3 &&
+        data.builtStructures is list && data.builtStructures.size() <= 10 &&
+        (data.builtStructures.size() == 0 || (data.builtStructures[0] is string && data.builtStructures[0].size() <= 32)) &&
+        data.ingredientsCount is int && data.ingredientsCount >= 0 && data.ingredientsCount <= 10000 &&
+        data.cookedFoodCount is int && data.cookedFoodCount >= 0 && data.cookedFoodCount <= 10000 &&
+        data.cropReadyAt is int && data.cropReadyAt >= 0 && data.cropReadyAt <= 9999999999999 &&
+        data.arenaWins is int && data.arenaWins >= 0 && data.arenaWins <= 100000 &&
+        data.arenaScore is int && data.arenaScore >= 0 && data.arenaScore <= 1000000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPet(data, userId, petId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'species', 'stage', 'outfit', 'lastFedFood',
+          'hunger', 'happiness', 'hygiene', 'energy', 'growthProgress', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'species', 'stage', 'outfit', 'lastFedFood',
+          'hunger', 'happiness', 'hygiene', 'energy', 'growthProgress', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == petId && isValidId(data.id) &&
+        data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 32 &&
+        isValidSpecies(data.species) &&
+        isValidStage(data.stage) &&
+        isValidOutfit(data.outfit) &&
+        data.lastFedFood is string && data.lastFedFood.size() <= 48 &&
+        data.hunger is int && data.hunger >= 0 && data.hunger <= 100 &&
+        data.happiness is int && data.happiness >= 0 && data.happiness <= 100 &&
+        data.hygiene is int && data.hygiene >= 0 && data.hygiene <= 100 &&
+        data.energy is int && data.energy >= 0 && data.energy <= 100 &&
+        data.growthProgress is int && data.growthProgress >= 0 && data.growthProgress <= 100 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPresence(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'avatarModel', 'petSpecies', 'petName',
+          'petStage', 'petOutfit', 'zone', 'x', 'y', 'level', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'displayName', 'avatarModel', 'petSpecies', 'petName',
+          'petStage', 'petOutfit', 'zone', 'x', 'y', 'level', 'updatedAt'
+        ]) &&
+        data.uid is string && data.uid == userId && isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 40 &&
+        isValidAvatar(data.avatarModel) &&
+        isValidSpecies(data.petSpecies) &&
+        data.petName is string && data.petName.size() >= 1 && data.petName.size() <= 32 &&
+        isValidStage(data.petStage) &&
+        isValidOutfit(data.petOutfit) &&
+        isValidZone(data.zone) &&
+        (data.x is int || data.x is float) && data.x >= 0 && data.x <= 2400 &&
+        (data.y is int || data.y is float) && data.y >= 0 && data.y <= 1400 &&
+        data.level is int && data.level >= 1 && data.level <= 50 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMessage(data, messageId) {
+      return data.keys().hasAll(['id', 'senderUid', 'senderName', 'avatarModel', 'zone', 'text', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'senderUid', 'senderName', 'avatarModel', 'zone', 'text', 'createdAt']) &&
+        data.id is string && data.id == messageId && isValidId(data.id) &&
+        data.senderUid is string && isValidId(data.senderUid) &&
+        data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 40 &&
+        isValidAvatar(data.avatarModel) &&
+        isValidZone(data.zone) &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 200 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPaymentRequest(data, requestId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'userEmail', 'userName', 'planType', 'planLabel',
+          'amountBrl', 'paymentMethod', 'payerName', 'receiptNote', 'status', 'adminNote', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'userEmail', 'userName', 'planType', 'planLabel',
+          'amountBrl', 'paymentMethod', 'payerName', 'receiptNote', 'status', 'adminNote', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == requestId && isValidId(data.id) &&
+        data.userId is string && isValidId(data.userId) &&
+        data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 160 &&
+        data.userName is string && data.userName.size() >= 2 && data.userName.size() <= 40 &&
+        data.planType is string && data.planType in ['advanced_tools', 'map_expansion', 'full_bundle'] &&
+        data.planLabel is string && data.planLabel.size() >= 3 && data.planLabel.size() <= 80 &&
+        (data.amountBrl is int || data.amountBrl is float) && data.amountBrl >= 1 && data.amountBrl <= 500 &&
+        data.paymentMethod is string && data.paymentMethod in ['pix', 'cartao', 'comprovante'] &&
+        data.payerName is string && data.payerName.size() >= 2 && data.payerName.size() <= 60 &&
+        data.receiptNote is string && data.receiptNote.size() <= 200 &&
+        data.status is string && data.status in ['pending', 'approved', 'rejected'] &&
+        data.adminNote is string && data.adminNote.size() <= 200 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isAdmin() || (isVerifiedUser() && request.auth.uid == adminUid));
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.uid == request.auth.uid);
+
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUser(incoming(), userId) &&
+        incoming().email == request.auth.token.email &&
+        incoming().level == 1 &&
+        incoming().houseTier == 0 &&
+        incoming().builtStructures.size() == 0 &&
+        incoming().arenaWins == 0 &&
+        incoming().arenaScore == 0 &&
+        incoming().advancedToolsUnlocked == false &&
+        incoming().mapExpansionUnlocked == false &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId) &&
+        isValidUser(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isOwner(userId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'avatarModel', 'level', 'xp', 'coins',
+              'completedChallenges', 'careActionsCount', 'chatMessagesCount',
+              'farmVisitsCount', 'houseTier', 'builtStructures',
+              'ingredientsCount', 'cookedFoodCount', 'cropReadyAt',
+              'arenaWins', 'arenaScore', 'updatedAt'
+            ]) &&
+            incoming().advancedToolsUnlocked == existing().advancedToolsUnlocked &&
+            incoming().mapExpansionUnlocked == existing().mapExpansionUnlocked &&
+            (incoming().level <= 3 || existing().mapExpansionUnlocked == true)
+          )
+        );
+
+      allow delete: if isValidId(userId) && isAdmin();
+
+      match /pets/{petId} {
+        allow get: if isValidId(userId) && isValidId(petId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isAdmin() || (isVerifiedUser() && resource.data.ownerId == request.auth.uid && userId == request.auth.uid));
+
+        allow create: if isValidId(userId) && isValidId(petId) &&
+          isOwner(userId) &&
+          existsAfter(/databases/$(database)/documents/users/$(userId)) &&
+          isValidPet(incoming(), userId, petId) &&
+          incoming().outfit == 'padrao' &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isValidId(userId) && isValidId(petId) &&
+          isValidPet(incoming(), userId, petId) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isAdmin() || (
+              isOwner(userId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'name', 'stage', 'outfit', 'lastFedFood',
+                'hunger', 'happiness', 'hygiene', 'energy', 'growthProgress', 'updatedAt'
+              ]) &&
+              (
+                incoming().outfit == 'padrao' ||
+                get(/databases/$(database)/documents/users/$(userId)).data.advancedToolsUnlocked == true
+              )
+            )
+          );
+
+        allow delete: if isValidId(userId) && isValidId(petId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    match /village_presence/{userId} {
+      allow get: if isValidId(userId) && isVerifiedUser();
+      allow list: if isVerifiedUser() && resource.data.level >= 1;
+
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        existsAfter(/databases/$(database)/documents/users/$(userId)) &&
+        isValidPresence(incoming(), userId) &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().zone in ['fazenda', 'cidade'] ||
+          get(/databases/$(database)/documents/users/$(userId)).data.mapExpansionUnlocked == true ||
+          isAdmin()
+        );
+
+      allow update: if isValidId(userId) &&
+        isValidPresence(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            isOwner(userId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'avatarModel', 'petSpecies', 'petName',
+              'petStage', 'petOutfit', 'zone', 'x', 'y', 'level', 'updatedAt'
+            ]) &&
+            (
+              incoming().zone in ['fazenda', 'cidade'] ||
+              get(/databases/$(database)/documents/users/$(userId)).data.mapExpansionUnlocked == true
+            )
+          )
+        );
+
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    match /community_messages/{messageId} {
+      allow get: if isValidId(messageId) && isVerifiedUser();
+      allow list: if isVerifiedUser() && resource.data.createdAt > timestamp.date(2020, 1, 1);
+
+      allow create: if isValidId(messageId) &&
+        isVerifiedUser() &&
+        isValidMessage(incoming(), messageId) &&
+        incoming().senderUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isValidId(messageId) && (isAdmin() || (isVerifiedUser() && existing().senderUid == request.auth.uid));
+    }
+
+    match /payment_requests/{requestId} {
+      allow get: if isValidId(requestId) && (isAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.userId == request.auth.uid);
+
+      allow create: if isValidId(requestId) &&
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        isValidPaymentRequest(incoming(), requestId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().userEmail == request.auth.token.email &&
+        incoming().status == 'pending' &&
+        incoming().adminNote == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(requestId) &&
+        isAdmin() &&
+        isValidPaymentRequest(incoming(), requestId) &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId &&
+        incoming().userEmail == existing().userEmail &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+  }
+}
